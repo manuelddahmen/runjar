@@ -57,8 +57,28 @@ class CliArgsTest {
     }
 
     @Test
-    void rejectsMissingMainClass() {
-        assertThrows(IllegalArgumentException.class,
-                () -> CliArgs.parse(new String[]{"org.example:demo:1.0.0"}));
+    void allowsArtifactWithoutMainClassForInteractiveSelection() {
+        CliArgs parsed = CliArgs.parse(new String[]{"org.example:demo:1.0.0"});
+        assertEquals("org.example:demo:1.0.0", parsed.artifact());
+        assertNull(parsed.mainClass());
+    }
+
+    @Test
+    void defaultsToBrowseOneEmpty3WhenNoArgs() {
+        CliArgs parsed = CliArgs.parse(new String[]{});
+        assertTrue(parsed.browse());
+        assertEquals("one.empty3", parsed.browseGroup());
+        assertNull(parsed.artifact());
+    }
+
+    @Test
+    void parsesCustomBrowseGroupAndListMains() {
+        CliArgs g = CliArgs.parse(new String[]{"-g", "org.apache.commons"});
+        assertTrue(g.browse());
+        assertEquals("org.apache.commons", g.browseGroup());
+
+        CliArgs list = CliArgs.parse(new String[]{"--list-mains", "one.empty3:csv_viewer:2022.2.1"});
+        assertTrue(list.listMains());
+        assertEquals("one.empty3:csv_viewer:2022.2.1", list.artifact());
     }
 }

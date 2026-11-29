@@ -34,6 +34,20 @@ public final class Main {
 
         try {
             ClasspathResolver resolver = new ClasspathResolver();
+            JavaLauncher launcher = new JavaLauncher();
+
+            // Interactive group browser mode (no artifact given, or -b / -g)
+            if (cliArgs.artifact() == null) {
+                InteractiveBrowser browser = new InteractiveBrowser(new MavenCentralClient(), resolver, launcher);
+                return browser.browseGroup(cliArgs, cliArgs.browseGroup());
+            }
+
+            // Artifact given, but --list-mains or no mainClass -> scan JAR & pick interactively
+            if (cliArgs.listMains() || (cliArgs.mainClass() == null && !cliArgs.printClasspath())) {
+                InteractiveBrowser browser = new InteractiveBrowser(new MavenCentralClient(), resolver, launcher);
+                return browser.browseMainClasses(cliArgs, cliArgs.artifact());
+            }
+
             String classpath = resolver.resolve(cliArgs);
 
             if (cliArgs.printClasspath()) {
@@ -41,7 +55,6 @@ public final class Main {
                 return 0;
             }
 
-            JavaLauncher launcher = new JavaLauncher();
             return launcher.launch(cliArgs, classpath);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

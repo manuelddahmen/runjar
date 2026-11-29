@@ -5,8 +5,9 @@ plugins {
 }
 
 group = "dev.runjar"
-version = "0.1.0"
+version = "0.2.0"
 
+// Use the GraalVM JDK for building native images
 setProperty("java.home", "C:\\Program Files\\graalvm-25.5.5.0.3+1.1")
 
 
@@ -44,6 +45,7 @@ graalvmNative {
             imageName.set("runjar")
             mainClass.set("dev.runjar.Main")
             buildArgs.add("--no-fallback")
+            buildArgs.add("--enable-url-protocols=https")
         }
     }
 }
