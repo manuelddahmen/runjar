@@ -127,8 +127,8 @@ public final class ClasspathResolver {
                     mavenLocal()
                     mavenCentral()
                 """);
-        for (String repo : args.repositories()) {
-            sb.append("    maven { url = uri('").append(escapeGroovy(repo)).append("') }\n");
+        for (String repo : effectiveRepositories(args)) {
+            sb.append("    ").append(RunjarConfig.toGradleRepositoryDsl(repo)).append("\n");
         }
         sb.append("}\n");
         sb.append("configurations.all {\n");
@@ -226,13 +226,17 @@ public final class ClasspathResolver {
         key.append("schema=").append(CliArgs.CACHE_SCHEMA_VERSION).append('\n');
         key.append("platform=").append(detectJavaFxPlatform()).append('\n');
         key.append("artifact=").append(args.artifact()).append('\n');
-        for (String repo : args.repositories()) {
+        for (String repo : effectiveRepositories(args)) {
             key.append("repo=").append(repo).append('\n');
         }
         if (args.projectDir() != null) {
             key.append("project=").append(args.projectDir().toAbsolutePath().normalize()).append('\n');
         }
         return cacheDir.resolve(sha256(key.toString()) + ".cp");
+    }
+
+    private static List<String> effectiveRepositories(CliArgs args) {
+        return RunjarConfig.mergeRepositories(RunjarConfig.loadRepositories(), args.repositories());
     }
 
     private static boolean allEntriesExist(String classpath) {

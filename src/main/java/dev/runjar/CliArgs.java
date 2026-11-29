@@ -200,7 +200,8 @@ public record CliArgs(
                   -g, --group <groupId>      Maven groupId to browse (default: %s)
                       --list-mains           List all discovered main classes in <group:artifact:version> and exit
                   -p, --project <dir>        Include a local Gradle project via composite build (includeBuild)
-                  -r, --repo <url>           Add a Maven repository URL (repeatable; mavenLocal + mavenCentral are always included)
+                  -r, --repo <url|name>      Add a Maven repository URL or shorthand (e.g. google(), https://jitpack.io)
+                                             Extra repos can also be listed in ~/.runjar.repos (one per line)
                   -J, --jvm-arg <arg>        Pass an argument to the JVM (repeatable, e.g. -J -Xmx512m or -J-Xmx512m)
                       --java <path>          Path to the java executable (default: $JAVA_HOME/bin/java or PATH)
                       --gradle <path>        Path to the gradle executable (default: project gradlew or PATH)
