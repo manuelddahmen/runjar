@@ -37,6 +37,7 @@ import java.awt.event.WindowEvent;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,6 +94,8 @@ public final class RunjarGui {
     }
 
     public static void main(String[] args) {
+        ensureJavaHome();
+
         CliArgs cliArgs;
         try {
             cliArgs = CliArgs.parse(args);
@@ -119,6 +122,49 @@ public final class RunjarGui {
             }
             new RunjarGui(cliArgs).show();
         });
+    }
+
+    /**
+     * Native images do not define {@code java.home}, but AWT needs it to read
+     * {@code <java.home>/lib/fontconfig.bfc} ({@code sun.awt.FontConfiguration} fails with
+     * "java.home property not set" or "Fontconfig head is null" otherwise). The native build
+     * ships that file next to the executable, so {@code java.home} points at the install
+     * directory; a JDK referenced by JAVA_HOME/GRAALVM_HOME is used as a fallback.
+     */
+    private static void ensureJavaHome() {
+        if (System.getProperty("java.home") != null) {
+            return;
+        }
+        List<Path> candidates = new ArrayList<>();
+        Path installDir = installDirectory();
+        if (installDir != null) {
+            candidates.add(installDir);
+        }
+        for (String env : List.of("JAVA_HOME", "GRAALVM_HOME")) {
+            String value = System.getenv(env);
+            if (value != null && !value.isBlank()) {
+                candidates.add(Path.of(value));
+            }
+        }
+        for (Path candidate : candidates) {
+            if (Files.isRegularFile(candidate.resolve("lib").resolve("fontconfig.bfc"))) {
+                System.setProperty("java.home", candidate.toString());
+                return;
+            }
+        }
+        System.setProperty("java.home", installDir != null ? installDir.toString() : "");
+    }
+
+    private static Path installDirectory() {
+        try {
+            return ProcessHandle.current().info().command()
+                    .map(Path::of)
+                    .map(Path::toAbsolutePath)
+                    .map(Path::getParent)
+                    .orElse(null);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private void show() {
