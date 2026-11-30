@@ -1,4 +1,4 @@
-package dev.runjar;
+package one.empty3.dev.runjar;
 
 import java.io.File;
 import java.io.IOException;

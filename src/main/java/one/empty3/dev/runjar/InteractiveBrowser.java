@@ -1,4 +1,4 @@
-package dev.runjar;
+package one.empty3.dev.runjar;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -54,7 +54,7 @@ public final class InteractiveBrowser {
                         a.versionCount(), a.versionCount() == 1 ? "" : "s", a.source());
             }
             System.out.println();
-            System.out.print("Pick number, 'v <n>' for other versions, text to filter, 'all' to clear filter, or 'q' to quit: ");
+            System.out.print("Pick number, 'v <n>' versions, 'g <group>' switch group, text to filter, 'all' clear, 'q' quit: ");
             System.out.flush();
 
             String line = reader.readLine();
@@ -67,6 +67,14 @@ public final class InteractiveBrowser {
             }
             if (line.equalsIgnoreCase("all") || line.isEmpty()) {
                 filter = "";
+                continue;
+            }
+
+            if (line.toLowerCase(Locale.ROOT).startsWith("g ")) {
+                String nextGroup = line.substring(2).trim();
+                if (!nextGroup.isEmpty()) {
+                    return browseGroup(baseArgs, nextGroup);
+                }
                 continue;
             }
 

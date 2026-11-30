@@ -1,4 +1,4 @@
-package dev.runjar;
+package one.empty3.dev.runjar;
 
 /**
  * Entry point for the runjar native CLI.

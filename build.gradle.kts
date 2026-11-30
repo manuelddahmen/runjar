@@ -4,8 +4,9 @@ plugins {
     id("org.graalvm.buildtools.native") version "1.1.19"
 }
 
-group = "dev.runjar"
+group = "one.empty3.dev"
 version = "0.2.0"
+//name = "runjar"
 
 // Use the GraalVM JDK for building native images
 setProperty("java.home", "C:\\Program Files\\graalvm-25.5.5.0.3+1.1")
@@ -22,7 +23,7 @@ java {
 }
 
 application {
-    mainClass.set("dev.runjar.Main")
+    mainClass.set("one.empty3.dev.runjar.Main")
 }
 
 dependencies {
@@ -35,6 +36,13 @@ tasks.test {
     useJUnitPlatform()
 }
 
+tasks.register<JavaExec>("runGui") {
+    group = "application"
+    description = "Run the Swing GUI (runjar-gui) on the JVM"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("one.empty3.dev.runjar.RunjarGui")
+}
+
 // Configures native image generation parameters and binary metadata
 graalvmNative {
     metadataRepository {
@@ -43,9 +51,20 @@ graalvmNative {
     binaries {
         named("main") {
             imageName.set("runjar")
-            mainClass.set("dev.runjar.Main")
+            mainClass.set("one.empty3.dev.runjar.Main")
             buildArgs.add("--no-fallback")
             buildArgs.add("--enable-url-protocols=https")
+        }
+        register("gui") {
+            imageName.set("runjar-gui")
+            mainClass.set("one.empty3.dev.runjar.RunjarGui")
+            buildArgs.add("--no-fallback")
+            buildArgs.add("--enable-url-protocols=https")
+            buildArgs.add("-Djava.awt.headless=false")
+            val guiConfigDir = layout.projectDirectory.dir("src/gui-native-config").asFile
+            if (guiConfigDir.isDirectory) {
+                buildArgs.add("-H:ConfigurationFileDirectories=${guiConfigDir.absolutePath}")
+            }
         }
     }
 }

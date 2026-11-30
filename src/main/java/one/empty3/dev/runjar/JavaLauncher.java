@@ -1,4 +1,4 @@
-package dev.runjar;
+package one.empty3.dev.runjar;
 
 import java.io.File;
 import java.io.IOException;
@@ -24,7 +24,27 @@ public final class JavaLauncher {
             Pattern.CASE_INSENSITIVE
     );
 
+    public record RunningProcess(Process process, Path tempArgFile) {
+        public void cleanup() {
+            if (tempArgFile != null) {
+                try {
+                    Files.deleteIfExists(tempArgFile);
+                } catch (IOException ignored) {
+                }
+            }
+        }
+    }
+
     public int launch(CliArgs args, String classpath) throws IOException, InterruptedException {
+        RunningProcess running = start(args, classpath, true);
+        try {
+            return running.process().waitFor();
+        } finally {
+            running.cleanup();
+        }
+    }
+
+    public RunningProcess start(CliArgs args, String classpath, boolean inheritIO) throws IOException {
         String javaExe = detectJavaExecutable(args);
         List<String> command = new ArrayList<>();
         command.add(javaExe);
@@ -59,17 +79,21 @@ public final class JavaLauncher {
                 System.err.println("[runjar] Executing: " + String.join(" ", command));
             }
 
-            Process process = new ProcessBuilder(command)
-                    .inheritIO()
-                    .start();
-            return process.waitFor();
-        } finally {
+            ProcessBuilder pb = new ProcessBuilder(command);
+            if (inheritIO) {
+                pb.inheritIO();
+            } else {
+                pb.redirectErrorStream(true);
+            }
+            return new RunningProcess(pb.start(), tempArgFile);
+        } catch (IOException e) {
             if (tempArgFile != null) {
                 try {
                     Files.deleteIfExists(tempArgFile);
                 } catch (IOException ignored) {
                 }
             }
+            throw e;
         }
     }
 
